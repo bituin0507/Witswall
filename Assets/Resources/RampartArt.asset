@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5978b70141cb474199d4e33a46f4139c, type: 3}
+  m_Name: RampartArt
+  m_EditorClassIdentifier:
+  ballista: {fileID: 21300000, guid: 9086a6ed0e2b2a044aa6218f8ad355b3, type: 3}
+  cannon: {fileID: 21300000, guid: d3e6af4136a0c6649af4f2666b2427fa, type: 3}
+  mortar: {fileID: 21300000, guid: c4faeaaa9dc996c4a830438a241e5f2a, type: 3}
+  frost: {fileID: 21300000, guid: c57f37ac1eabe034cb1267b5eaa08e89, type: 3}
+  tesla: {fileID: 21300000, guid: feff6788977f035418496a7fecf27956, type: 3}
+  beacon: {fileID: 21300000, guid: 85f57ba38abfef943aae7145c9ad1436, type: 3}
+  lionBanner: {fileID: 21300000, guid: 8ef023ebe725ded429beded7e1dd1a14, type: 3}
+  rampartFlag: {fileID: 21300000, guid: 8fc38fb7eee44b641b32d13311ccc9c6, type: 3}
+  background: {fileID: 21300000, guid: a5f8ca20b5c24f4e8c866933caa7318e, type: 3}
+  pauseIcon: {fileID: 2800000, guid: b9bd7e32c1874485af80e1f27323ab4c, type: 3}
+  defensiveOrb: {fileID: 21300000, guid: d1f5d484fa7b449a91bd747617884af1, type: 3}
+  siegeGun: {fileID: 21300000, guid: 1ba8136f27b7444d990e510203e2278d, type: 3}
+  rocketLauncher: {fileID: 21300000, guid: 680b6a48e626490e9f65fdd361f83a78, type: 3}
+  flameTurret: {fileID: 21300000, guid: 7bc75716ae6a464da21b7704df0bfddf, type: 3}
+  spikeLauncher: {fileID: 21300000, guid: 4b3584a53cfc4c64962dc5e26dd2f96a, type: 3}
+  mortarLauncher: {fileID: 21300000, guid: 9a7c65e88bcd4965b56f8c0a486a3c7f, type: 3}
+  arcTower: {fileID: 21300000, guid: 78d797737321420dba7a8d8d358be2a8, type: 3}
+  beamEmitter: {fileID: 21300000, guid: 29e469137c7b4969b8db9c46b9432775, type: 3}
+  frostTurret: {fileID: 21300000, guid: 28b5d1bbdf864d11bc1782b3046e2b0f, type: 3}
+  alliedDefensiveOrb: {fileID: 21300000, guid: 31aebab9c822447b831fb33b531c47cf, type: 3}
+  alliedRuneBeacon: {fileID: 21300000, guid: 9b9858c485e4483383ef4f3a4b797ae3, type: 3}
+  alliedArcaneCrystal: {fileID: 21300000, guid: 7f1c091fb7d24b7ba3f2ffc439069219, type: 3}
+  alliedMineCore: {fileID: 21300000, guid: d84862fc47c84cc19a50e673b4fba005, type: 3}
