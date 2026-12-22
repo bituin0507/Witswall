@@ -5,7 +5,7 @@ using Screen = UnityEngine.Device.Screen;   // simulated in the Device Simulator
 
 namespace ArcLance
 {
-    public enum GState { Name, Title, Play, Over }
+    public enum GState { Title, Play, Over }
     public enum FireState { Idle, Wind, Cool }
 
     public struct RayHit { public float x, y; public Enemy e; }
@@ -48,8 +48,7 @@ namespace ArcLance
         [SerializeField, HideInInspector] int settingsVersion;
 
         // ---- runtime state (never serialised into the scene) ----
-        [System.NonSerialized] public GState State = GState.Name;
-        [System.NonSerialized] public string PilotName = "";
+        [System.NonSerialized] public GState State = GState.Title;
         [System.NonSerialized] public FireState St = FireState.Idle;
         [System.NonSerialized] public float StT, Now, Flash, FlashHue = 190f, Hitstop, Ts = 1f;
         [System.NonSerialized] public int Score, Best, Combo, Wave, Weapon;
@@ -76,9 +75,8 @@ namespace ArcLance
         float aegisCastAt = float.NegativeInfinity;
         float[] cd = new float[0], cdTotal = new float[0];
         int[] charges = new int[0];
-        float nameDeny;
         Vector2 mouse = new Vector2(AL.W * 0.5f, AL.H * 0.5f);
-        bool mouseDown, pressedShakeControl, suppressFireUntilRelease;
+        bool mouseDown, suppressFireUntilRelease;
         float dim;
         string overReason = "HULL BREACH";
         bool breached;
@@ -143,7 +141,7 @@ namespace ArcLance
 
         Texture2D startupArtwork;
         float startupProgress;
-        const float StartupFillDuration = 2.1f;
+        const float StartupFillDuration = 0.6f;
 
         void Awake()
         {
@@ -160,9 +158,8 @@ namespace ArcLance
         {
             ResetRun();
             Best = Mathf.Max(0, PlayerPrefs.GetInt(BestScorePreference, 0));
-            PilotName = PlayerPrefs.GetString("ArcLance.Pilot", "");
             shakeLevel = Mathf.Clamp(PlayerPrefs.GetInt(ShakePreference, 2), 0, 2);
-            State = GState.Name;
+            State = GState.Title;
         }
 
         IEnumerator Start()
@@ -173,6 +170,7 @@ namespace ArcLance
                 yield return null;
                 Build(false);
                 InitializeRun();
+                EnsureMenuArt();      // paint the menus behind the loading screen, not after it
 
                 float elapsed = 0f;
                 while (elapsed < StartupFillDuration)
@@ -183,7 +181,7 @@ namespace ArcLance
                     startupProgress = Mathf.Clamp01(elapsed / StartupFillDuration);
                 }
 
-                yield return new WaitForSecondsRealtime(0.3f);
+                yield return new WaitForSecondsRealtime(0.1f);
                 startupArtwork = null;
                 ReleaseStartupBar();
             }
@@ -225,7 +223,8 @@ namespace ArcLance
         {
             if (!Application.isPlaying || UseTouchControls) return;
             bool releasePointer = !focus || paused || DeploymentOpen;
-            bool showPointer = releasePointer || (State == GState.Play && PauseControl.Contains(mouse));
+            bool showPointer = releasePointer || State == GState.Title ||
+                (State == GState.Play && PauseControl.Contains(mouse));
             CursorLockMode mode = releasePointer ? CursorLockMode.None : CursorLockMode.Confined;
             if (Cursor.lockState != mode) Cursor.lockState = mode;
             if (Cursor.visible != showPointer) Cursor.visible = showPointer;
@@ -237,6 +236,11 @@ namespace ArcLance
             float rdt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
             FitViewport();
             FollowTouchLayout();
+            if (menuOpen && !UseTouchControls)
+            {
+                ReadMenuInput();
+                return;
+            }
             if (UseTouchControls) ReadMobileInput();
             else if (State == GState.Play && (paused || !DeploymentOpen) && Input.GetKeyDown(KeyCode.Escape))
             {
@@ -518,16 +522,9 @@ namespace ArcLance
             Vector2 point = ScreenToArena(Input.mousePosition);
             mouse = new Vector2(Mathf.Clamp(point.x, 0f, AL.W), Mathf.Clamp(point.y, 0f, AL.H));
 
-            if (State == GState.Name)
-            {
-                mouseDown = false;
-                ReadNameInput();
-                return;
-            }
-
             bool mouseHeld = Input.GetMouseButton(0);
             bool mousePressed = Input.GetMouseButtonDown(0);
-            if (!mouseHeld) pressedShakeControl = suppressFireUntilRelease = false;
+            if (!mouseHeld) suppressFireUntilRelease = false;
             // Read ability keys first: the pause button and the deployment picker below return early,
             // and a key press is only reported for a single frame.
             if (State == GState.Play)
@@ -538,6 +535,11 @@ namespace ArcLance
                     if (!pick && i < 9 && i != 6) pick = Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)) || Input.GetKeyDown((KeyCode)((int)KeyCode.Keypad1 + i));
                     if (pick) SelectWeapon(i);
                 }
+            }
+            if (mousePressed && State == GState.Play && ShakeHitbox.Contains(mouse))
+            {
+                OpenMenu();             // the gear
+                return;
             }
             if (mousePressed && State == GState.Play && PauseControl.Contains(mouse))
             {
@@ -551,13 +553,11 @@ namespace ArcLance
                 return;
             }
 
-            if (mousePressed && State == GState.Play && ShakeHitbox.Contains(mouse))
-                pressedShakeControl = true;
             bool shakeKey = (State == GState.Title || State == GState.Over) && Input.GetKeyDown(KeyCode.V);
-            if (shakeKey || (mousePressed && pressedShakeControl)) CycleScreenShake();
+            if (shakeKey) CycleScreenShake();
 
-            mouseDown = mouseHeld && !pressedShakeControl && !suppressFireUntilRelease;
-            bool pressed = (mousePressed && !pressedShakeControl && !suppressFireUntilRelease) ||
+            mouseDown = mouseHeld && !suppressFireUntilRelease;
+            bool pressed = (mousePressed && !suppressFireUntilRelease) ||
                 (State != GState.Play && Input.GetKeyDown(KeyCode.Space));
 
             if (pressed)
@@ -605,36 +605,6 @@ namespace ArcLance
             PlayerPrefs.Save();
         }
 
-        // ---- username page ----
-        const int MaxNameLength = 12;
-
-        void ReadNameInput()
-        {
-            foreach (char c in Input.inputString)
-            {
-                if (c == '\b')
-                {
-                    if (PilotName.Length > 0) PilotName = PilotName.Substring(0, PilotName.Length - 1);
-                }
-                else if (c == '\n' || c == '\r') ConfirmName();
-                else if (PilotName.Length < MaxNameLength && IsPilotNameCharacter(c))
-                    PilotName += c;
-            }
-            if (Input.GetMouseButtonDown(0)) ConfirmName();
-            if (nameDeny > 0f) nameDeny -= Time.unscaledDeltaTime;
-        }
-
-        static bool IsPilotNameCharacter(char c) => char.IsLetterOrDigit(c) || c == ' ' || c == '_' || c == '-';
-
-        void ConfirmName()
-        {
-            PilotName = PilotName.Trim();
-            if (PilotName.Length == 0) { nameDeny = 0.4f; Sfx.Play(Sfx.Wall, 0.5f); return; }
-            PlayerPrefs.SetString("ArcLance.Pilot", PilotName);
-            PlayerPrefs.Save();
-            Sfx.Play(Sfx.Spawn);
-            State = GState.Title;
-        }
         // =====================================================================================
         //  run control
         // =====================================================================================
@@ -688,7 +658,7 @@ namespace ArcLance
             if (layoutWave != 1 && obstaclesRoot != null) ApplyLayout(1, false);
             Score = Combo = 0; comboT = 0f; Wave = 0; startWave = 1; waveDelay = 0.6f;
             St = FireState.Idle; StT = 0f; Hitstop = 0f; Ts = 1f;
-            mouseDown = pressedShakeControl = suppressFireUntilRelease = false;
+            mouseDown = suppressFireUntilRelease = false;
             leaderLabel = "";
             shakePulses.Clear();
             Flash = 0f; banner = 0f; overT = 0f; denyT = 0f;

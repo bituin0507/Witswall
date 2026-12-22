@@ -27,7 +27,8 @@ Retrying restarts from your last checkpoint: wave 1, 6, 11 and so on.
 | Choose ammo | `1` to `6`, or `1` `U` `I` `J` `K` `L` |
 | Deploy soldiers (wave 3+) | `7` or `Space`, then click a gate |
 | Pause / resume | `Esc` (the on-screen button also pauses) |
-| Screen shake: full / low / off | `V` on the title or game over screen, or the on-screen control |
+| Menu (pauses the run) | Gear button at the top right |
+| Screen shake: full / low / off | `V` on the title, menu or game over screen |
 
 ### Phones and tablets
 
@@ -74,9 +75,9 @@ Classic · Pillars · Crossfire · Twin Rings · Slalom · Chevrons · Saltire �
 
 1. In Unity Hub, choose **Add project from disk** and select this folder.
 2. Open `Assets/Scenes/Rampart Rumble.unity`.
-3. Press **Play**, type a pilot name (up to 12 characters) and defend the castle.
+3. Press **Play**, press **Enter the Arena** and defend the castle.
 
-Your pilot name, best score and screen shake setting are saved between sessions.
+Your best score and screen shake setting are saved between sessions.
 
 ## Building for mobile
 

@@ -27,7 +27,6 @@ namespace ArcLance
         static readonly HudPlacement DesktopAmmoHud = new HudPlacement(36f, 691f, 0.84f);
         static readonly HudPlacement MobileAmmoHud = new HudPlacement(36f, 691f, 0.96f);
         static HudPlacement AmmoHud => UseTouchControls ? MobileAmmoHud : DesktopAmmoHud;
-        static readonly Rect PilotNameBox = new Rect(AL.W * 0.5f - 230f, AL.H * 0.5f + 1f, 460f, 58f);
         Rect EquipmentPanel => new Rect(SlotX0 - 10f, SlotY - 23f,
             SlotX(weapons.Length) + SlotW - SlotX0 + 20f, SlotH + 30f);
         static readonly Rect ShakeHitbox = StatusHud.Place(ShakeControl);
@@ -127,7 +126,7 @@ namespace ArcLance
             else flashSr.enabled = false;
 
             // dim for title / game-over cards
-            if (State == GState.Title || State == GState.Name) dim = 0.62f;
+            if (State == GState.Title) dim = 0.62f;
             else if (State == GState.Over) dim = 0.55f * Mathf.Clamp01(overT / 0.8f);
             else dim = 0f;
             dimSr.enabled = dim > 0.004f;
@@ -135,7 +134,6 @@ namespace ArcLance
 
             hudImm.Begin();
             DrawHudFrame(hudImm);
-            if (State == GState.Name) DrawNameBox(hudImm);
             if (DeploymentOpen) DrawDeploymentButtons(hudImm);
             if (UseTouchControls && State == GState.Play && !DeploymentOpen) DrawMobileStick(hudImm);
             hudImm.End();
@@ -146,7 +144,7 @@ namespace ArcLance
             ammoImm.Begin();
             DrawScoreRail(scoreImm);
             DrawStatusRail(statusImm);
-            if (State != GState.Title && State != GState.Name)
+            if (State != GState.Title)
             {
                 DrawScorePanel(scoreImm);
                 DrawWavePanel(waveImm);
@@ -159,7 +157,7 @@ namespace ArcLance
             ammoImm.End();
 
             crossImm.Begin();
-            if (State != GState.Title && State != GState.Name && !DeploymentOpen) DrawCrosshair(crossImm);
+            if (State != GState.Title && !DeploymentOpen) DrawCrosshair(crossImm);
             crossImm.End();
         }
 
@@ -740,13 +738,6 @@ namespace ArcLance
                 g.Spr(Gfx.Square, false, x + filled * 0.5f, y, filled, h, 0f, color);
                 g.Spr(Gfx.Square, true, x + filled * 0.5f, y - 3f, filled, 1f, 0f, HudAlpha(color, 0.55f));
             }
-        }
-
-        void DrawNameBox(Immediate g)
-        {
-            bool deny = nameDeny > 0f;
-            Color edge = deny ? AL.C(255, 70, 90, 0.95f) : AL.C(61, 230, 255, 0.85f);
-            DrawHudPlate(g, PilotNameBox, edge, true);
         }
 
         // ability cards (Resources/SkillIcons): frame and artwork in one image; text, ammo and cooldown are drawn over it

@@ -1,4 +1,3 @@
-using System.Text;
 using UnityEngine;
 
 namespace ArcLance
@@ -8,7 +7,6 @@ namespace ArcLance
         // the Device versions also report the simulated phone in the editor's Device Simulator
         static bool UseTouchControls => UnityEngine.Device.Application.isMobilePlatform;
         static readonly Rect ArenaTouchArea = new Rect(0f, 0f, AL.W, AL.H);
-        static readonly Rect ContinueNameTouchArea = new Rect(440f, 435f, 400f, 70f);
         static readonly Vector2 IdleStickPosition = new Vector2(72f, 511f);
         const float MobileStickRadius = 48f;
 
@@ -16,7 +14,6 @@ namespace ArcLance
         bool mobileShotPending;
         Vector2 mobileStickOrigin, mobileMovement;
         Vector2 touchAim = new Vector2(AL.PlayerStartX + 160f, AL.PlayerStartY);
-        TouchScreenKeyboard nameKeyboard;
 
         void ResetMobileTouches()
         {
@@ -32,19 +29,6 @@ namespace ArcLance
 
         void ReadMobileInput()
         {
-            if (State == GState.Name && nameKeyboard != null)
-            {
-                TouchScreenKeyboard.Status status = nameKeyboard.status;
-                if (status == TouchScreenKeyboard.Status.Visible) return;
-                if (status == TouchScreenKeyboard.Status.Done)
-                {
-                    PilotName = FilterMobileName(nameKeyboard.text);
-                    ConfirmName();
-                }
-                nameKeyboard = null;
-                return;
-            }
-
             int count = Input.touchCount;
             bool consumed = false, movePresent = false, firePresent = false, skillPresent = false;
             for (int i = 0; i < count; i++)
@@ -63,7 +47,6 @@ namespace ArcLance
             mouseDown = State == GState.Play && !paused && !DeploymentOpen && fireFinger >= 0 &&
                 CurrentWeapon.kind != WeaponKind.Aegis;
             if (State == GState.Play && !DeploymentOpen) mouse = touchAim;
-            nameDeny = Mathf.Max(0f, nameDeny - Time.unscaledDeltaTime);
         }
 
         bool HandleMobileTouch(int finger, TouchPhase phase, Vector2 point)
@@ -97,23 +80,21 @@ namespace ArcLance
             }
             if (phase != TouchPhase.Began || !ArenaTouchArea.Contains(point)) return false;
 
+            if (menuOpen)
+            {
+                if (TouchBounds(StartButton, 10f).Contains(point)) CloseMenu();
+                else if (new Rect(440f, TitleShakeY - 20f, 400f, 40f).Contains(point)) CycleScreenShake();
+                return true;
+            }
             if (paused)
             {
                 if (TouchBounds(ResumeControl, 10f).Contains(point)) SetPaused(false);
                 else if (TouchBounds(ExitControl, 10f).Contains(point)) ExitGame();
                 return true;
             }
-            if (State == GState.Name)
-            {
-                if (ContinueNameTouchArea.Contains(point) && PilotName.Trim().Length > 0) ConfirmName();
-                else if (PilotNameBox.Contains(point) && TouchScreenKeyboard.isSupported)
-                    nameKeyboard = TouchScreenKeyboard.Open(PilotName, TouchScreenKeyboardType.Default,
-                        false, false, false, false, "Pilot name", MaxNameLength);
-                return true;
-            }
             if (State == GState.Title || State == GState.Over)
             {
-                float shakeY = AL.H * 0.5f + (State == GState.Title ? 179f : 126f);
+                float shakeY = State == GState.Title ? TitleShakeY : AL.H * 0.5f + 126f;
                 if (new Rect(440f, shakeY - 20f, 400f, 40f).Contains(point)) CycleScreenShake();
                 else if (State == GState.Title || overT > 0.8f) StartMatch();
                 return true;
@@ -126,7 +107,7 @@ namespace ArcLance
             }
             if (TouchBounds(ShakeHitbox, 10f).Contains(point))
             {
-                CycleScreenShake();
+                OpenMenu();
                 return true;
             }
             // Ability slots come before the deployment picker, so one tap selects even while it is open.
@@ -184,17 +165,6 @@ namespace ArcLance
 
         static Rect TouchBounds(Rect rect, float padding) => Rect.MinMaxRect(rect.xMin - padding, rect.yMin - padding,
             rect.xMax + padding, rect.yMax + padding);
-
-        static string FilterMobileName(string text)
-        {
-            var name = new StringBuilder(MaxNameLength);
-            foreach (char character in text)
-            {
-                if (IsPilotNameCharacter(character)) name.Append(character);
-                if (name.Length == MaxNameLength) break;
-            }
-            return name.ToString();
-        }
 
         void DrawMobileStick(Immediate g)
         {

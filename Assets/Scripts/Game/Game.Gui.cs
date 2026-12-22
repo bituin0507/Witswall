@@ -78,11 +78,11 @@ namespace ArcLance
             EnsureGui();
             if (!repaint)
             {
-                DrawPauseControls(false);
+                if (!menuOpen) DrawPauseControls(false);
                 return;
             }
 
-            if (State != GState.Title && State != GState.Name) DrawHudText(1f - dim);
+            if (State != GState.Title) DrawHudText(1f - dim);
             if (DeploymentOpen) DrawDeploymentText();
 
             // Score pops follow the arena through impact motion.
@@ -105,6 +105,11 @@ namespace ArcLance
                     AL.Hsl(weaponNoticeHue, 1f, 0.82f, fade), 1.5f, 0, true, AL.C(2, 8, 18, 0.9f * fade));
             }
 
+            if (menuOpen)
+            {
+                DrawTitlePage();
+                return;
+            }
             DrawOverlayText();
             DrawPauseControls(true);
         }
@@ -200,7 +205,6 @@ namespace ArcLance
             Color label = AL.C(153, 206, 239, 0.9f * alpha);
             Color cyan = HudAlpha(HudCyan, alpha);
             HudLabel(ScoreHud, "// DEFENSE GAME  v" + Application.version, 342f, 24f, 10f, label, 1.2f, 1);
-            HudLabel(StatusHud, PilotName.ToUpperInvariant(), 1107f, 24f, 10f, cyan, 0.7f, 1);
             HudLabel(StatusHud, System.DateTime.Now.ToString("HH:mm"), 1195f, 24f, 12f, title, 0.5f, 1);
             DrawWaveTitle(alpha);
 
@@ -230,8 +234,7 @@ namespace ArcLance
             HudLabel(StatusHud, shieldValue, 1225f, 106f, Mathf.Min(14f, 112f / shieldValue.Length), title, 0.7f, 1);
             if (ShakeHitbox.Contains(mouse))
             {
-                string level = shakeLevel == 2 ? "FULL" : shakeLevel == 1 ? "LOW" : "OFF";
-                HudLabel(StatusHud, "SCREEN SHAKE  " + level, 1245f, 46f, 10f, title, 0.8f, 1);
+                HudLabel(StatusHud, "MENU", 1245f, 46f, 10f, title, 0.8f, 1);
             }
 
             float width = SlotW;
@@ -390,34 +393,7 @@ namespace ArcLance
         }
         void DrawOverlayText()
         {
-            if (State == GState.Name)
-            {
-                CenterText(titleText, AL.H * 0.5f - 150f, 84f, AL.C(234, 255, 255), 10f, AL.C(61, 230, 255, 0.55f));
-                CenterText("ENTER YOUR PILOT NAME", AL.H * 0.5f - 52f, 24f, AL.C(160, 200, 245, 0.95f), 6f, null);
-                bool cursor = Mathf.Repeat(Now * 1.6f, 1f) < 0.55f;
-                string shown = UseTouchControls && PilotName.Length == 0 ? "TAP TO TYPE" :
-                    PilotName + (!UseTouchControls && cursor && PilotName.Length < MaxNameLength ? "_" : "");
-                CenterText(shown, AL.H * 0.5f + 30f, 30f, AL.C(234, 255, 255), 3f, null);
-                float a = 0.55f + Mathf.Sin(Now * 4f) * 0.35f;
-                string nameHint = PilotName.Trim().Length == 0 ? "TYPE A NAME  (UP TO 12 CHARACTERS)" :
-                    UseTouchControls ? "TAP TO CONTINUE" : "PRESS ENTER TO CONTINUE";
-                CenterText(nameHint, AL.H * 0.5f + 110f, 18f, AL.C(61, 230, 255, a), 5f, null);
-            }
-            else if (State == GState.Title)
-            {
-                CenterText(titleText, AL.H * 0.5f - 56f, 92f, AL.C(234, 255, 255), 10f, AL.C(61, 230, 255, 0.55f));
-                CenterText(UseTouchControls ? "DRAG THE STICK TO MOVE     TOUCH THE ARENA TO AIM AND FIRE" :
-                    "WASD  MOVE     MOUSE  AIM     CLICK  FIRE     7 / SPACE  DEPLOY FROM WAVE 3",
-                    AL.H * 0.5f + 30f, 17f, AL.C(160, 200, 245, 0.85f), 2f, null);
-                CenterText("DEFEND THE CASTLE  -  IF ANY ENEMY REACHES THE CORE CIRCLE, YOU LOSE", AL.H * 0.5f + 66f, 18f, AL.C(255, 176, 46, 0.9f), 3f, null);
-                CenterText(UseTouchControls ? "TAP A SKILL THEN AIM     OR DRAG IT TO A TARGET     TAP BEACON TO CAST" :
-                    "1  " + weapons[0].DisplayName + "        U I J K L  SPECIAL AMMO  -  3 USES, 3S+ RELOAD EACH",
-                    AL.H * 0.5f + 92f, 16f, AL.C(160, 200, 245, 0.75f), 3f, null);
-                float a = 0.55f + Mathf.Sin(Now * 4f) * 0.35f;
-                CenterText(UseTouchControls ? "TAP TO ENTER THE ARENA" : "CLICK OR SPACE TO ENTER THE ARENA",
-                    AL.H * 0.5f + 140f, 22f, AL.C(61, 230, 255, a), 6f, null);
-                DrawShakePreference(AL.H * 0.5f + 179f, 0.85f);
-            }
+            if (State == GState.Title) DrawTitlePage();
             else if (State == GState.Over)
             {
                 float k = Mathf.Clamp01(overT / 0.8f);

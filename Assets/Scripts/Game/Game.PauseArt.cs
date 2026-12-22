@@ -14,7 +14,7 @@ namespace ArcLance
         {
             if (pausePanelArt != null) return;
             Color cyan = AL.C(70, 214, 255), gold = AL.C(255, 190, 92);
-            pausePanelArt = PaintPanel();
+            pausePanelArt = PaintPanel(PauseModal.width, PauseModal.height);
             pauseStatArt = PaintPlate(190f, 52f, 0f, 9f, AL.C(13, 40, 66, 0.95f), AL.C(6, 19, 36, 0.95f), AL.C(46, 112, 150), 1.2f, 0f);
             pauseResumeArt = PaintPlate(210f, 54f, ButtonPad, 14f, AL.C(22, 105, 140), AL.C(7, 40, 66), cyan, 2f, 0.5f);
             pauseExitArt = PaintPlate(210f, 54f, ButtonPad, 14f, AL.C(128, 72, 38), AL.C(52, 24, 22), gold, 2f, 0.5f);
@@ -59,9 +59,8 @@ namespace ArcLance
             return Mathf.Max(Mathf.Max(x - halfW, y - halfH), (x + y - (halfW + halfH - cut)) * 0.70710678f);
         }
 
-        static Texture2D PaintPanel()
+        static Texture2D PaintPanel(float width, float height)
         {
-            float width = PauseModal.width, height = PauseModal.height;
             float halfW = width * 0.5f, halfH = height * 0.5f;
             Color cyan = AL.C(70, 214, 255), gold = AL.C(255, 190, 92);
             return PaintArt(width + PanelPad * 2f, height + PanelPad * 2f, (x, y) =>
