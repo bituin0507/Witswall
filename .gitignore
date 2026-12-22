@@ -1,0 +1,55 @@
+# Unity generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
+
+# Build output (Rampart Rumble > Build writes to /Builds)
+/[Bb]uild/
+/[Bb]uilds/
+*.apk
+*.aab
+*.ipa
+*.unitypackage
+*.app
+
+# Unity crash recovery scenes
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+
+# IDE and generated solution files
+.vs/
+.vscode/
+.idea/
+.gradle/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.unityproj
+*.booproj
+*.tmp
+*.pidb
+*.svd
+
+# Debug symbols and crash reports
+*.pdb
+*.mdb
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+
+# Android signing keys (never commit)
+*.keystore
+*.jks
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
